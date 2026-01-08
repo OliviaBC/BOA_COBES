@@ -3,147 +3,106 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Ofertas;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Categoria;
-
-
+use App\Models\Oferta;
+use App\Models\Secretaria;
+use App\Models\Unidade;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use App\Mail\AdminOfertaNovaMail;
 
 class OfertasController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        // Aceitar ambos nomes de query para compatibilidade
-        $categoriaId = $request->input('categoria');
-        $status      = $request->input('status');
-        $texto       = $request->input('q', $request->input('search'));
-
-        $ofertas = Ofertas::query()
-            ->visiveisNaTela()
-            ->categoria($categoriaId)
-            ->status($status)
-            ->buscaTexto($texto)
-            ->orderBy('expira_em', 'asc')
-            ->paginate(12)
-            ->appends($request->query());
-
-        // Se tiver tabela de categorias:
-        $categorias = class_exists(Categoria::class) ? Categoria::orderBy('nome')->get() : collect();
-
-        // Lista de status permitidos nos filtros da tela
-        $statusOptions = [
-            Ofertas::STATUS_DISPONIVEL => 'Disponível',
-            Ofertas::STATUS_EM_ANALISE => 'Em análise',
-            // Não mostramos esgotado/expirado na Tela de Ofertas
-        ];
-
-        return view('ofertas.index', compact('ofertas','categorias','statusOptions','categoriaId','status','texto'));
+        // Adicionamos o 'with' para carregar os nomes da Unidade e Secretaria nos cards
+        $ofertas = Oferta::with(['unidade', 'secretaria', 'categoria'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+            
+        return view('ofertas.index', compact('ofertas'));
     }
 
-    public function show(Request $request, $id)
+    // ESTE É O MÉTODO QUE O MODAL PRECISA:
+    public function show($id)
     {
-        $oferta = Ofertas::findOrFail($id);
+        // Busca a oferta com todos os dados relacionados para o Modal
+        $oferta = Oferta::with(['unidade', 'secretaria', 'categoria'])->findOrFail($id);
 
-        // Não mostrar no modal se expirada ou esgotada
-        $expiraNoFimDoDia = $oferta->expira_em ? Carbon::parse($oferta->expira_em)->endOfDay() : null;
-        $expiradaOuEsgotada =
-            in_array($oferta->status, [Ofertas::STATUS_ESGOTADO, Ofertas::STATUS_EXPIRADO]) ||
-            ($expiraNoFimDoDia && $expiraNoFimDoDia->isPast());
-
-        if ($expiradaOuEsgotada) {
-            // Se quiser manter a view antiga quando não for AJAX, pode checar:
-            // if (!$request->expectsJson()) return abort(404);
-            return response()->json(['message' => 'Oferta indisponível'], 404);
+        // Se o JavaScript pedir (AJAX), retornamos apenas os dados
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json($oferta);
         }
 
-        // Monta payload para o modal
-        return response()->json([
-            'id' => $oferta->id,
-            'titulo' => $oferta->nome,
-            'descricao' => $oferta->descricao ?? null,
-            'secretaria' => $oferta->secretaria ?? null,
-            'unidade' => $oferta->unidade,
-            'categoria' => method_exists($oferta, 'categoria') && $oferta->categoria ? $oferta->categoria->nome : null,
-            'categoria_id' => $oferta->categoria_id,
-            'quantidade_total' => $oferta->quantidade, 
-            'quantidade_disponivel' => $oferta->quantidade, 
-            'contato' => [
-                'nome' => $oferta->contato_nome ?? null,
-                'telefone' => $oferta->contato_telefone ?? null,
-                'email' => $oferta->contato_email ?? null,
-            ],
-            'status' => $oferta->status,
-            'expira_em' => $oferta->expira_em ? Carbon::parse($oferta->expira_em)->format('d/m/Y') : null,
-            'tempo_restante' => $oferta->tempoRestante(),
-            'foto_principal' => $oferta->foto,
-        ]);
+        return view('ofertas.show', compact('oferta'));
     }
 
     public function create()
     {
-        $categorias = class_exists(Categoria::class) ? Categoria::orderBy('nome')->get() : collect();
-        return view('ofertas.create', compact('categorias'));
+        $unidades = Unidade::all();
+        $secretarias = Secretaria::all();
+        $categorias = Categoria::all();
+
+        return view('ofertas.create', compact('unidades', 'secretarias', 'categorias'));
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'nome'          => ['required','string','max:255'],
-            'quantidade'    => ['required','integer','min:0'],
-            'foto'          => ['nullable','image','max:2048'],
-            'categoria_id'  => ['required','integer'],
-            'status'        => ['required','in:disponivel,em_analise,esgotado,expirado'],
-            'expira_em'     => ['nullable','date'],
-            'unidade'       => ['required','string','max:255'],
-            'secretaria'        => ['nullable','string','max:255'],
-            'contato_nome'      => ['nullable','string','max:255'],
-            'contato_telefone'  => ['nullable','string','max:50'],
-            'contato_email'     => ['nullable','email','max:255'],
-            'descricao'         => ['nullable','string'],
+        //dd($request->all());
+        // CORREÇÃO: O seu formulário envia 'ofertante_email'
+        $validated = $request->validate([
+            'nome'            => ['required', 'string', 'max:255'],
+            'unidade_id'      => ['required', 'exists:unidades,id'],
+            'secretaria_id'   => ['required', 'exists:secretarias,id'],
+            'categoria_id'    => ['required', 'exists:categorias,id'],
+            'descricao'       => ['nullable', 'string', 'max:5000'],
+            'data_oferta'     => ['required', 'date'],
+            'processo_sei'    => ['nullable', 'string', 'max:255'],
+            'qtde_ofertada'   => ['required', 'integer', 'min:1'],
+            'ofertante_nome'  => ['required', 'string', 'max:255'],
+            'ofertante_email' => ['required', 'email', 'max:255'], // Nome corrigido conforme seu debug
+            'valor_estimado'  => ['required', 'numeric', 'min:0'],
+            'fotos'           => ['required', 'array', 'min:3', 'max:5'],
+            'fotos.*'         => ['required', 'image', 'max:10096'],
         ]);
 
-        if ($request->hasFile('foto')) {
-            // Armazena em storage/app/public/ofertas
-            $data['foto'] = $request->file('foto')->store('ofertas', 'public');
-        }
-
-        // Regras de negócio:
-        // 1) Se quantidade == 0 → esgotado
-        if ((int)$data['quantidade'] === 0) {
-            $data['status'] = Ofertas::STATUS_ESGOTADO;
-        }
-
-        // 2) Se expira_em passado → expirado
-        if (!empty($data['expira_em'])) {
-            $expiraNoFimDoDia = Carbon::parse($data['expira_em'])->endOfDay();
-            if (Carbon::now()->greaterThan($expiraNoFimDoDia)) {
-                $data['status'] = Ofertas::STATUS_EXPIRADO;
+        $paths = [];
+        if ($request->hasFile('fotos')) {
+            foreach ($request->file('fotos') as $foto) {
+                $paths[] = Storage::putFile('public/ofertas', $foto);
             }
         }
 
-        Ofertas::create($data);
+        $oferta = new Oferta();
+        $oferta->nome            = $validated['nome'];
+        $oferta->unidade_id      = $validated['unidade_id'];
+        $oferta->secretaria_id   = $validated['secretaria_id'];
+        $oferta->categoria_id    = $validated['categoria_id'];
+        $oferta->descricao       = $validated['descricao'] ?? null;
+        $oferta->data_oferta     = $validated['data_oferta'];
+        $oferta->processo_sei    = $validated['processo_sei'] ?? null;
+        $oferta->qtde_ofertada   = $validated['qtde_ofertada'];
+        $oferta->valor_estimado  = $validated['valor_estimado'];
+        
+        $oferta->ofertante_nome  = $validated['ofertante_nome'];
+        // O banco espera 'ofertante_email', mas o form envia 'ofertante_email'
+        $oferta->ofertante_email = $validated['ofertante_email'];
 
-        return redirect()->route('ofertas.index')->with('success', 'Oferta cadastrada com sucesso!');
-    }
+        $oferta->fotos_paths     = json_encode($paths);
+        $oferta->status          = 'disponivel'; // Iniciando como disponível para aparecer na tela
+        $oferta->save();
 
-    /**
-     * (Opcional) Se você tiver a ação "Tenho Interesse"
-     */
-    public function tenhoInteresse(Request $request, $id)
-    {
-        $oferta = Ofertas::findOrFail($id);
-
-        $expiraNoFimDoDia = $oferta->expira_em ? Carbon::parse($oferta->expira_em)->endOfDay() : null;
-        if (in_array($oferta->status, [Ofertas::STATUS_ESGOTADO, Ofertas::STATUS_EXPIRADO]) ||
-            ($expiraNoFimDoDia && $expiraNoFimDoDia->isPast())) {
-            return back()->with('error', 'Oferta indisponível.');
+        $adminEmails = config('ofertas.admin_emails', []);
+        if (!empty($adminEmails)) {
+            try {
+                Mail::to($adminEmails)->send(new AdminOfertaNovaMail($oferta));
+            } catch (\Exception $e) {
+                // Erro de e-mail não trava a aplicação
+            }
         }
 
-        // Aqui você registraria interesse (criar tabela 'interesses' se quiser)
-        // Ex.: Interest::create([...]);
-
-        // Atualiza status para "em análise"
-        $oferta->update(['status' => Ofertas::STATUS_EM_ANALISE]);
-
-        return back()->with('success', 'Interesse registrado. A oferta entrou em análise.');
+        return redirect()->route('ofertas.index')
+            ->with('success', 'Oferta cadastrada com sucesso!');
     }
 }

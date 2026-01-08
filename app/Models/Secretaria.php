@@ -10,7 +10,7 @@ class Secretaria extends Model
     use HasFactory;
     
     protected $fillable = ['nome'];
-    public function units() { return $this->hasMany(Unit::class); }
-    public function offers(){ return $this->hasMany(Offer::class); }
+    public function unidade() { return $this->hasMany(Unidade::class); }
+    public function ofertas(){ return $this->hasMany(Ofertas::class); }
 
 }

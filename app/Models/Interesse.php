@@ -9,8 +9,14 @@ class Interesse extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['ofertas_id','users_id','status'];
-    public function offer(){ return $this->belongsTo(Offer::class); }
-    public function user(){ return $this->belongsTo(User::class); }
+   // protected $fillable = ['ofertas_id','users_id','status'];
+    protected $fillable = ['ofertas_id','users_id'];
+    public function ofertas(){ 
+        return $this->belongsTo(Oferta::class); 
+    }
+
+    public function user(){ 
+        return $this->belongsTo(User::class); 
+    }
 
 }

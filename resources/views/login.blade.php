@@ -53,11 +53,20 @@
         </form>
 
         <!-- Link de cadastro -->
-        <div class="text-center mt-4">
-            <a href="{{ route('usuarios.create') }}" class="text-primary fw-semibold">
-                <i class="fas fa-user-plus me-1"></i> Primeiro acesso? Faça seu cadastro
-            </a>
-        </div>
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem;">
+                <div class="text-center">
+                    <a href="{{ route('usuarios.create') }}" style="color: #3b82f6; text-decoration: none; margin: 10px 0; display: inline-block; font-weight: 500;">
+                        <i class="fas fa-user-plus"></i>
+                        Primeiro acesso? Faça seu cadastro
+                    </a>
+                    <br>
+                    <a href="{{ route('password.request') }}" style="color: var(--text-secondary); text-decoration: none; margin: 10px 0; display: inline-block; font-weight: 500;">
+                        <i class="fas fa-key"></i>
+                        Esqueceu sua senha?
+                    </a>
+            
+                </div>
+            </div>
     </div>
 </div>
 @endsection

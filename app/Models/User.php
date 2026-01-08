@@ -7,16 +7,30 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory;
+    use HasFactory, Notifiable;
 
     protected $fillable = [
         'nome_completo',
         'email_institucional',
+        'perfil',
         'rf',
         'secretaria',
         'unidade',
+        'login',
         'password'
     ];
+
+    public function getEmailForPasswordReset()
+    {
+        return $this->email_institucional;
+    }
+
+    public function username()
+    {
+        return 'login';
+    }
 }
+
+

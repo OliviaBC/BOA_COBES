@@ -11,15 +11,18 @@ class CreateUsersTable extends Migration
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('nome_completo');
             $table->string('email_institucional')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('perfil')->default('user');
             $table->string('rf');
             $table->string('secretaria');
             $table->string('unidade');
+            $table->string('login')->unique();
             $table->string('password');
             $table->timestamps();
         });

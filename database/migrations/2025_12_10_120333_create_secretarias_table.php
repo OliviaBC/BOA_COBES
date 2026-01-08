@@ -1,32 +1,28 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateSecretariasTable extends Migration
-{
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-    public function up()
-    {
+/**
+ * Tabela de secretarias.
+ * - Usada para cadastrar e referenciar a Secretaria do usuário/oferta.
+ */
+return new class extends Migration {
+    public function up(): void {
         Schema::create('secretarias', function (Blueprint $table) {
             $table->id();
-            $table->string('nome');
+            $table->string('nome', 150);             
+            $table->string('sigla', 30)->nullable(); 
+            $table->string('email_contato', 150)->nullable();
             $table->timestamps();
+
+            $table->unique(['nome']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
-    {
+    public function down(): void {
         Schema::dropIfExists('secretarias');
     }
-}
+};

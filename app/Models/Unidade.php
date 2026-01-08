@@ -9,8 +9,13 @@ class Unidade extends Model
 {
     use HasFactory;
     
-    protected $fillable = ['secretariat_id','nome'];
-    public function secretariat(){ return $this->belongsTo(Secretariat::class); }
-    public function offers(){ return $this->hasMany(Offer::class); }
+    protected $fillable = ['secretaria_id','nome'];
+    public function secretaria(){ 
+        return $this->belongsTo(Secretaria::class); 
+    }
+
+    public function ofertas(){ 
+        return $this->hasMany(Oferta::class); 
+    }
 
 }

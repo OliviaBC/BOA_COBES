@@ -7,12 +7,12 @@
     <title>@yield('title', 'Portal Boletim de Ofertas da Administração')</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js" integrity="sha512-3s1CjGQwQ3J5o0QF0v2mJvSEx3fVYgQYQ1a3fQmG1ZfHf9m2bqkF2Zp4QZqS8Pj1kP5WQvZpQwQe9YtTnW9gNQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 
     <style>
         :root {
-            --bg-primary: #ffffff;
+            --bg-primary: rgba(230, 226, 226, 0.29);
             --bg-secondary: #f8fafc;
             --bg-navbar: linear-gradient(135deg, #15359cff 0%, #09285aff 100%);
             --text-navbar: #ffffff;
@@ -42,37 +42,49 @@
             background-color: var(--bg-primary);
             color: var(--text-primary);
             transition: all 0.3s ease;
+            border-style: solid black 1px;
+            
         }
 
         .top-navbar {
             background: var(--bg-navbar);
             color: var(--text-navbar);
-            padding: 1rem 2rem;
-            position: fixed;
+            padding: 0.8rem 2rem;
             top: 0;
             left: 0;
             right: 0;
             z-index: 1000;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: 100px; /* ou mantenha padding para não crescer demais */
+            display: flex;
+            align-items: center;
+            width: 100%;
+            position: fixed;
+
         }
 
         .navbar-content {
+            width: 100%;
+            max-width: 1400px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            max-width: 1200px;
-            margin: 0 auto;
-            position: relative;
+            justify-content: space-between; /* Empurra os grupos para as pontas */
+            font-size:20px;
         }
 
         .navbar-brand {
             font-size: 1.5rem;
-            font-weight: 700;
             color: var(--text-navbar);
             text-decoration: none;
-            z-index: 1002;
             display: flex;
             align-items: center;
+
+        }
+
+        .navbar-brand-group {
+            display: flex;
+            align-items: center;
+            gap: 4rem; /* Espaçamento organizado entre o logo e o link Início */
         }
 
         .navbar-nav {
@@ -91,10 +103,22 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
+            transition: opacity 0.3s;
         }
 
         .nav-link:hover {
             opacity: 0.8;
+        }
+        .right-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
         }
 
         .mobile-menu-toggle {
@@ -133,7 +157,10 @@
             transform: rotate(45deg) translate(-5px, -6px);
         }
 
-
+        hr{
+            width: 98%;
+            align: center;
+        }
 
         .theme-toggle {
             background: rgba(255,255,255,0.2);
@@ -156,6 +183,8 @@
 
         .user-toggle:hover {
             background: rgba(255,255,255,0.3);
+            color: white !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
         }
 
         .user-dropdown-menu a:hover,
@@ -283,30 +312,6 @@
             margin-bottom: 1rem;
         }
 
-        .faq-question {
-            padding: 1rem;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-        }
-
-        .faq-question:hover {
-            opacity: 0.8;
-        }
-
-        .faq-answer {
-            padding: 1rem;
-            display: none;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .faq-answer.active {
-            display: block;
-        }
-
         @media (max-width: 768px) {
             .navbar-nav {
                 position: fixed;
@@ -387,21 +392,23 @@
     </style>
 </head>
 <body>
-    <!-- Top Navbar -->
-    <nav class="top-navbar">
+   <nav class="top-navbar">
         <div class="navbar-content">
-            <img src="/images/logos/prefeitura-sp-logo.png" alt="Prefeitura de São Paulo" style="height: 40px; margin-right: 58px; filter: brightness(0) invert(1);">
-            <span style="font-size: 1.2rem; font-weight: 650;">Portal BOA</span>
+            <div class="navbar-brand" style="margin-left: 125px; ">
+                <img src="/images/logos/prefeitura-sp-logo.png" alt="Prefeitura de São Paulo" style="height: 280px; margin-right: 20px; filter: brightness(0) invert(1);">
+                <span style="font-size: 1.6rem; font-weight: 600;">Portal BOA</span>
+    </div>
 
            
-            @if(session('usuario_id'))
-                <!-- Menu do usuário logado -->
+            @if(session('users_id'))
+                <!-- Menu do usuário logado (consignatária) -->
                 <div class="user-menu" style="position: relative; display: flex; align-items: center; gap: 1rem;">
                     <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" id="mobile-menu-toggle">
                         <div class="bar"></div>
                         <div class="bar"></div>
                         <div class="bar"></div>
                     </button>
+
 
                     <div class="user-dropdown" style="position: relative;">
                         <button class="user-toggle" onclick="toggleUserMenu()" style="background: rgba(255,255,255,0.2); border: none; color: var(--text-navbar); padding: 0.5rem; border-radius: 50%; cursor: pointer; transition: all 0.3s ease; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
@@ -410,12 +417,76 @@
 
                         <div class="user-dropdown-menu" id="user-dropdown-menu" style="position: absolute; top: 100%; right: 0; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: var(--shadow); min-width: 200px; z-index: 1001; display: none; margin-top: 0.5rem;">
                             <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                                <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">
+                                    {{ session('consignataria_razao_social') }}
+                                </div>
                                 <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
-                                    {{ session('usuario_email') }}
+                                    {{ session('consignataria_email') }}
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                                    CNPJ: {{ \App\Helpers\FormatHelper::formatCnpj(session('consignataria_cnpj')) }}
                                 </div>
                             </div>
 
                             <div style="padding: 0.5rem;">
+                                <a href="{{ route('perfil') }}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; color: var(--text-primary); text-decoration: none; border-radius: 4px; transition: background-color 0.3s ease;">
+                                    <i class="fas fa-user-cog"></i>
+                                    Meu Perfil
+                                </a>
+
+                                <form method="POST" action="{{ route('auth.logout') }}" style="margin: 0;">
+                                    @csrf
+                                    <button type="submit" style="width: 100%; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: none; border: none; color: #dc2626; text-decoration: none; border-radius: 4px; transition: background-color 0.3s ease; cursor: pointer; font-size: 1rem;">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        Sair
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @elseif(session('admin_id'))
+                <!-- Menu do administrador logado -->
+                <div class="user-menu" style="position: relative; display: flex; align-items: center; gap: 1rem;">
+                    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" id="mobile-menu-toggle">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </button>
+
+
+
+                    <div class="user-dropdown" style="position: relative;">
+                        <button class="user-toggle" onclick="toggleUserMenu()" style="background: rgba(255,255,255,0.2); border: none; color: var(--text-navbar); padding: 0.5rem; border-radius: 50%; cursor: pointer; transition: all 0.3s ease; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-user-shield"></i>
+                        </button>
+
+                        <div class="user-dropdown-menu" id="user-dropdown-menu" style="position: absolute; top: 100%; right: 0; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: var(--shadow); min-width: 200px; z-index: 1001; display: none; margin-top: 0.5rem;">
+                            <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                                <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">
+                                    {{ session('admin_name') }}
+                                </div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+                                    {{ session('admin_email') }}
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                                    {{ session('admin_role') === 'super_admin' ? 'Super Administrador' : 'Administrador' }}
+                                </div>
+                            </div>
+
+                            <div style="padding: 0.5rem;">
+                                <a href="{{ route('admin.profile') }}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; color: var(--text-primary); text-decoration: none; border-radius: 4px; transition: background-color 0.3s ease;">
+                                    <i class="fas fa-user-cog"></i>
+                                    Meu Perfil
+                                </a>
+
+                                <form method="POST" action="{{ route('admin.auth.logout') }}" style="margin: 0;">
+                                    @csrf
+                                    <button type="submit" style="width: 100%; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: none; border: none; color: #dc2626; text-decoration: none; border-radius: 4px; transition: background-color 0.3s ease; cursor: pointer; font-size: 1rem;">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        Sair
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -427,6 +498,7 @@
                         <div class="bar"></div>
                         <div class="bar"></div>
                     </button>
+
                 </div>
             @endif
         </div>
@@ -490,5 +562,6 @@
     </script>
 
     @stack('scripts')
+   <x-footer />
 </body>
 </html>
