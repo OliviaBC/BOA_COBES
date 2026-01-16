@@ -14,24 +14,34 @@
 <div class="container d-flex justify-content-center align-items-center">
     <div class="card shadow-lg rounded-3 p-4" style="max-width: 450px; width: 100%;">
 
+    
+            @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
         <!-- Formulário -->
         <form method="POST" action="{{ route('login.post') }}">
             @csrf
-
             <!-- Login -->
             <div class="mb-3">
                 <label for="login" class="form-label fw-semibold">Login</label>
-                <div class="input-group">
+                <div class="input-group has-validation">
                     <span class="input-group-text"><i class="fas fa-user"></i></span>
-                    <input type="text" id="login" name="login" class="form-control @error('login') is-invalid @enderror"
-                           placeholder="Digite seu e-mail institucional" value="{{ old('login') }}" required autofocus>
+                    <input type="text" 
+                        name="login" 
+                        class="form-control @error('login') is-invalid @enderror" 
+                        placeholder="Digite seu login"
+                        value="{{ old('login') }}">
                 </div>
                 
-                @if ($errors->has('login'))
-                    <div class="alert alert-danger">
-                        {{ $errors->first('login') }}
-                    </div>
-@endif
+              @error('login')
+                <div class="alert alert-danger mt-2 py-2 small">
+                    <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                </div>
+            @enderror
 
             <!-- Senha -->
             <div class="mb-3">
@@ -60,7 +70,7 @@
                         Primeiro acesso? Faça seu cadastro
                     </a>
                     <br>
-                    <a href="{{ route('password.request') }}" style="color: var(--text-secondary); text-decoration: none; margin: 10px 0; display: inline-block; font-weight: 500;">
+                    <a href="{{ route('password.request') }}" style="color: var(--text-secondary); text-decoration: none; margin-top: 10px; display: inline-block; font-weight: 500;">
                         <i class="fas fa-key"></i>
                         Esqueceu sua senha?
                     </a>
@@ -70,3 +80,5 @@
     </div>
 </div>
 @endsection
+
+

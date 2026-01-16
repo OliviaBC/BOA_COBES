@@ -7,6 +7,7 @@
     <title>@yield('title', 'Portal Boletim de Ofertas da Administração')</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 
@@ -415,19 +416,6 @@
                             <i class="fas fa-user"></i>
                         </button>
 
-                        <div class="user-dropdown-menu" id="user-dropdown-menu" style="position: absolute; top: 100%; right: 0; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: var(--shadow); min-width: 200px; z-index: 1001; display: none; margin-top: 0.5rem;">
-                            <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
-                                <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">
-                                    {{ session('consignataria_razao_social') }}
-                                </div>
-                                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
-                                    {{ session('consignataria_email') }}
-                                </div>
-                                <div style="font-size: 0.75rem; color: var(--text-secondary);">
-                                    CNPJ: {{ \App\Helpers\FormatHelper::formatCnpj(session('consignataria_cnpj')) }}
-                                </div>
-                            </div>
-
                             <div style="padding: 0.5rem;">
                                 <a href="{{ route('perfil') }}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; color: var(--text-primary); text-decoration: none; border-radius: 4px; transition: background-color 0.3s ease;">
                                     <i class="fas fa-user-cog"></i>
@@ -510,13 +498,6 @@
     </main>
 
     <script>
-        function toggleTheme() {
-            const html = document.documentElement;
-            const themeToggle = document.getElementById('theme-toggle');
-            const icon = themeToggle.querySelector('i');
-
-
-        }
 
         function toggleUserMenu() {
             const dropdown = document.getElementById('user-dropdown-menu');
@@ -561,7 +542,27 @@
 
     </script>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Pop-up de Sucesso (Captura o seu redirect('/')->with('success'))
+        @if(session('success'))
+            Swal.fire({
+                icon: 'success',
+                title: 'Sucesso!',
+                text: "{{ session('success') }}",
+                confirmButtonColor: '#0d47a1',
+                timer: 10000
+            });
+        @endif
+    });
+</script>
+
     @stack('scripts')
+
+
+
    <x-footer />
 </body>
 </html>

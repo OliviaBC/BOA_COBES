@@ -1,18 +1,31 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 
-class AdminAuthController extends Controller
+class AdminController extends Controller
 {
     /**
      * Exibir página de login para administradores
      */
+
+    public function index() {
+    $dados = [
+        'totalUsuarios' => \App\Models\User::count(),
+        'ofertasPendentes' => \App\Models\Oferta::where('status', 'em_analise')->count(),
+        'ofertasDisponiveis' => \App\Models\Oferta::where('status', 'disponivel')->count(),
+        'ofertasExpiradas' => \App\Models\Oferta::where('data_expiracao', '<', now())->count(),
+    ];
+
+        return view('admin.dashboard', $dados);
+    }
+
     public function showLogin()
     {
         // Se já estiver logado como admin, redirecionar para o dashboard
@@ -131,6 +144,13 @@ class AdminAuthController extends Controller
                 'email' => 'Erro interno do sistema. Tente novamente.'
             ]);
         }
+    }
+
+        public function gerenciarOfertas()
+    {
+        // O administrador vê TUDO para poder editar ou reativar
+        $ofertas = Oferta::orderBy('created_at', 'desc')->paginate(15);
+        return view('admin.ofertas.index', compact('ofertas'));
     }
 
     /**

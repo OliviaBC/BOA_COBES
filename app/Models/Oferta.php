@@ -88,15 +88,18 @@ use Illuminate\Database\Eloquent\Model;
         // Use este Accessor para calcular o status em tempo real
         public function getStatusAttribute() 
         {
-            // Verifica se existe data de expiração e se ela já passou
-            if ($this->data_expiracao && \Carbon\Carbon::parse($this->data_expiracao)->isPast()) {
-                return 'expirado';
+            // Se a data de expiração já passou, o status real é expirada
+           if ($this->qtde_disponivel <= 0) {
+                return 'esgotado';
             }
             
-            // Caso contrário, retorna o status original do banco
-            return $this->attributes['status'] ?? 'indisponivel';
-        }
+            if ($this->data_oferta && Carbon::parse($this->data_oferta)->isPast()) {
+                return 'expirado';
+            }
 
+            return $this->attributes['status'] ?? 'em_analise';
+
+        }
         public function scopeBuscaTexto($query, $texto)
         {
             if (!empty($texto)) {

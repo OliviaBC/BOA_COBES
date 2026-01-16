@@ -15,10 +15,13 @@
         <main class="col-12 col-md-9">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
-                    <h1 class="h3 mb-3">Bem-vinda(o) ao Portal de Boletins de Ofertas da Administração</h1>
+                    @php
+                        $primeiroNome = explode(' ', auth()->user()->nome_completo)[0];
+                    @endphp
+                    <h1 class="h3 mb-3">Bem-vinda(o), {{ $primeiroNome }}!</h1>
                     <p class="text-muted mb-4">
                         Utilize o menu lateral para realizar uma busca ou navegar pelo sistema.
-                        Você também pode acessar a listagem completa de ofertas na opção de menu superior.
+                        Você também pode acessar a listagem completa e cadastrar ofertas nas opções abaixo.
                     </p>
                     <div class="row g-3">
                         <div class="col-sm-6 col-lg-4">
@@ -41,7 +44,7 @@
                                 </div>
                             </a>
                         </div>
-                        {{-- Adicione outros cards conforme necessário --}}
+                    
                     </div>
                 </div>
             </div>

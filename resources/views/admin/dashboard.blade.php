@@ -60,11 +60,8 @@
             </a>
         </div>
         <div class="col-md-3">
-            <a href="{{ route('admin.ofertas.aprovacao') }}" class="card border-0 shadow-sm p-3 text-decoration-none hover-shadow">
-                <div class="d-flex align-items-center text-dark">
-                    <i class="fas fa-check-circle text-success me-3 fa-lg"></i>
-                    <span>Analisar Ofertas</span>
-                </div>
+            <a href="{{ route('admin.ofertas.aprovacao') }}" class="btn btn-primary">
+                Analisar Ofertas
             </a>
         </div>
     </div>
@@ -74,3 +71,35 @@
     .hover-shadow:hover { transform: translateY(-3px); transition: 0.3s; box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
 </style>
 @endsection
+
+<!--<div class="row g-4">
+    {{-- Card Total de Usuários (Azul) --}}
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted fw-bold small mb-1">TOTAL USUÁRIOS</p>
+                    <h2 class="fw-bold mb-0">{{ $totalUsuarios }}</h2>
+                </div>
+                <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
+                    <i class="fas fa-users fa-lg"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Card Pendentes (Vermelho) conforme foto 2dcba6 --}}
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted fw-bold small mb-1">PENDENTES</p>
+                    <h2 class="fw-bold mb-0">{{ $ofertasPendentes }}</h2>
+                </div>
+                <div class="bg-danger bg-opacity-10 p-3 rounded-circle text-danger">
+                    <i class="fas fa-clock fa-lg"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>-->

@@ -15,7 +15,6 @@
         </p>
 </div>
 
-    {{-- CONTAINER DO FORMULÁRIO --}}
     <div class="form-container" style="background: white; border: 1px solid #e2e8f0; padding: 2.5rem; border-radius: 16px; max-width: 800px; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
         
         <h2 class="form-title" style="var(--text-primary); margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 1rem;">
@@ -63,9 +62,17 @@
                 </div>
 
                 <div class="form-group">
-                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">RF *</label>
-                    <input type="text" name="rf" class="form-control" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" placeholder="000.000-0" value="{{ old('rf') }}" data-mask="000.000.0" required>
-                </div>
+                <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">RF *</label>
+                {{-- ADICIONADO: id="rf" --}}
+                <input type="text" id="rf" name="rf" class="form-control" 
+                    style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" 
+                    placeholder="000.000.0" value="{{ old('rf') }}" required>
+                
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-masker/1.2.0/vanilla-masker.min.js"></script>
+                <script>
+                    VMasker(document.querySelector("#rf")).maskPattern("999.999.9");
+                </script>
+            </div>
 
                 <div class="form-group">
                     <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">Secretaria *</label>
@@ -77,13 +84,12 @@
                     <input type="text" name="unidade" class="form-control" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" placeholder="Ex.: COBES" value="{{ old('unidade') }}" required>
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
-                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">Senha *</label>
-                    <input type="password" name="password" class="form-control" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" placeholder="Digite sua senha" required>
+                <div class="form-group">
+                    <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #334155;">Login *</label>
+                    <input type="email" name="login" class="form-control" style="width: 208%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" placeholder="email@login" value="{{ old('login') }}" required>
                 </div>
-            </div>
 
-        {{-- Botão --}}
+            </div>
        
                 <!-- Botões -->
                 <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem;">
@@ -113,14 +119,46 @@
 </div>
 @endsection
 
-@if (session('success'))
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-masker/1.2.0/vanilla-masker.min.js"></script>
+
 <script>
-    Swal.fire({
-        title: 'Sucesso!',
-        text: "{{ session('success') }}",
-        icon: 'success',
-        confirmButtonColor: '#002255',
-        confirmButtonText: 'Ir para o Login'
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // 1. Máscara do RF (Sempre ativa)
+        const rfElement = document.querySelector("#rf");
+        if (rfElement) {
+            VMasker(rfElement).maskPattern("999.999.9");
+        }
+
+        // 2. Pop-up de Sucesso (Dispara se houver a sessão success)
+        @if(session('success'))
+            Swal.fire({
+                icon: 'success',
+                title: 'Sucesso!',
+                text: "{!! session('success') !!}",
+                confirmButtonColor: '#002255',
+                confirmButtonText: 'Ir para o Login'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "{{ route('login') }}";
+                }
+            });
+        @endif
+
+        // 3. Pop-up de Erros (Dispara se houver qualquer erro de validação)
+        @if($errors->any())
+            Swal.fire({
+                icon: 'error',
+                title: 'Atenção!',
+                html: `<div style="text-align: left;">
+                        @foreach($errors->all() as $error)
+                            <p>• {{ $error }}</p>
+                        @endforeach
+                       </div>`,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Corrigir'
+            });
+        @endif
     });
 </script>
-@endif

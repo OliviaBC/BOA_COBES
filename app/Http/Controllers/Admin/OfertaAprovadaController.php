@@ -31,12 +31,11 @@ class OfertaAprovadaController extends Controller
         return back()->with('info', 'Ofertante notificado sobre a decisão.');
     }
 }
-   /* public function index(){
-        $ofertas = Oferta::whereHas('status', function($q){ $q->where('name','Em Análise'); })->paginate(20);
-        return view('admin.offers_pending', compact('offers'));
+    public function index(){
+       return view('admin.ofertas.aprovacao');
     }
 
-    public function update(Request $request, Offer $ofertas){
+  /*  public function update(Request $request, Offer $ofertas){
         $action = $request->input('action');
         if($action === 'approve'){
             $ofertas->status_id = Status::where('name','Disponível')->first()->id;

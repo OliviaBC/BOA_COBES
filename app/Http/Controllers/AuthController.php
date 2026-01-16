@@ -16,7 +16,7 @@ class AuthController extends Controller
     // Processa o login
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+       /* $credentials = $request->validate([
             'login' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
@@ -25,12 +25,45 @@ class AuthController extends Controller
         if (Auth::attempt(['email_institucional' => $credentials['login'], 'password' => $credentials['password']])) {
             
             $request->session()->regenerate();
-            return redirect()->intended('/home'); // página após login
-        }
+
+            // 3. Redirecionamento Inteligente:
+            // Se for admin, vai para o dashboard. Se for user, vai para a home.
+            if (Auth::user()->perfil === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->intended('/home');
+            }
 
         return back()->withErrors([
             'login' => 'Credenciais inválidas.',
+        ]);*/
+
+            $credentials = $request->validate([
+            'login' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
+
+            // Tente logar com 'email_institucional' que é o que você definiu no Seeder
+            $attempt = Auth::attempt([
+                'email_institucional' => $request->login, 
+                'password' => $request->password
+            ]);
+
+            if ($attempt) {
+                $request->session()->regenerate();
+                
+                // Verifica se é admin conforme a sua estrutura
+                if (Auth::user()->perfil === 'admin') {
+                    return redirect()->route('admin.dashboard');
+                }
+                return redirect()->intended('/home');
+            }
+
+            // Se falhar, vamos ver o que foi tentado (apenas para teste)
+            return back()->withErrors([
+                'login' => 'Tentativa falhou para: ' . $request->login,
+            ]);
     }
 
     // Logout

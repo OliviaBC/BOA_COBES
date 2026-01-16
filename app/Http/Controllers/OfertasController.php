@@ -14,17 +14,34 @@ use App\Mail\AdminOfertaNovaMail;
 
 class OfertasController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Adicionamos o 'with' para carregar os nomes da Unidade e Secretaria nos cards
-        $ofertas = Oferta::with(['unidade', 'secretaria', 'categoria'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
-            
-        return view('ofertas.index', compact('ofertas'));
-    }
+        $query = Oferta::query();
 
-    // ESTE É O MÉTODO QUE O MODAL PRECISA:
+        // Lógica da Busca por texto
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function($q) use ($search) {
+                $q->where('titulo', 'LIKE', "%{$search}%")
+                ->orWhere('descricao', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Filtro de Categoria do menu lateral
+        if ($request->filled('categoria')) {
+            $query->where('categoria_id', $request->categoria);
+        }
+
+        // MUDANÇA AQUI: Troque get() por paginate()
+        // O número 6 define quantos cards aparecem por página
+        $ofertas = $query->paginate(6); 
+
+        // Importante para a busca não sumir quando mudar de página
+        $ofertas->appends($request->all());
+
+        return view('ofertas.index', compact('ofertas'));
+        }
+
     public function show($id)
     {
         // Busca a oferta com todos os dados relacionados para o Modal
@@ -61,7 +78,8 @@ class OfertasController extends Controller
             'processo_sei'    => ['nullable', 'string', 'max:255'],
             'qtde_ofertada'   => ['required', 'integer', 'min:1'],
             'ofertante_nome'  => ['required', 'string', 'max:255'],
-            'ofertante_email' => ['required', 'email', 'max:255'], // Nome corrigido conforme seu debug
+            'ofertante_email' => ['required', 'email', 'max:255'],
+            'ofertante_telefone' => ['required', 'string', 'min:10', 'max:15'], // Nome corrigido conforme seu debug
             'valor_estimado'  => ['required', 'numeric', 'min:0'],
             'fotos'           => ['required', 'array', 'min:3', 'max:5'],
             'fotos.*'         => ['required', 'image', 'max:10096'],
@@ -88,9 +106,21 @@ class OfertasController extends Controller
         $oferta->ofertante_nome  = $validated['ofertante_nome'];
         // O banco espera 'ofertante_email', mas o form envia 'ofertante_email'
         $oferta->ofertante_email = $validated['ofertante_email'];
+        $oferta->ofertante_telefone = $validated['ofertante_telefone'];
 
         $oferta->fotos_paths     = json_encode($paths);
-        $oferta->status          = 'disponivel'; // Iniciando como disponível para aparecer na tela
+       $statusForm = $request->input('status', 'disponivel');
+        $dataOferta = \Carbon\Carbon::parse($request->data_oferta);
+        $estaExpirada = $dataOferta->isPast() && !$dataOferta->isToday();
+
+        // 3. Grava no banco o status correto entre os 4 possíveis
+        if ($estaExpirada) {
+            $oferta->status = 'expirado';
+        } else {
+            // Aqui ele aceita: disponivel, em_analise ou esgotado
+            $oferta->status = $statusForm;
+        }
+
         $oferta->save();
 
         $adminEmails = config('ofertas.admin_emails', []);
@@ -105,4 +135,6 @@ class OfertasController extends Controller
         return redirect()->route('ofertas.index')
             ->with('success', 'Oferta cadastrada com sucesso!');
     }
+
+   
 }

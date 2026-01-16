@@ -7,16 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class Interesse extends Model
 {
-    use HasFactory;
+    protected $fillable = [
+        'oferta_id', 'user_id', 'qtde_desejada', 'telefone', 
+        'confirmed_at', 'recibo_issued_at', 'canceled_at'
+    ];
 
-   // protected $fillable = ['ofertas_id','users_id','status'];
-    protected $fillable = ['ofertas_id','users_id'];
-    public function ofertas(){ 
-        return $this->belongsTo(Oferta::class); 
+    public function user() {
+        return $this->belongsTo(User::class);
     }
 
-    public function user(){ 
-        return $this->belongsTo(User::class); 
+    public function oferta() {
+        return $this->belongsTo(Oferta::class);
     }
-
 }
